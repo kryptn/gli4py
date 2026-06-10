@@ -147,6 +147,13 @@ async def test_modem_sim_signal() -> None:
 
 
 @pytest.mark.asyncio
+async def test_modem_status() -> None:
+    """Test retrieving modem status."""
+    response = await router.modem_status()
+    print(response)
+
+
+@pytest.mark.asyncio
 async def test_connected_clients() -> None:
     """Test retrieving connected clients."""
     clients = await router.connected_clients()

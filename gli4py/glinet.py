@@ -197,6 +197,16 @@ class GLinet(Consumer):
             self.gen_sid_payload("call", ["modem", "get_sim_signal"], self.sid)
         )
 
+    async def modem_status(self) -> dict:
+        """Retrieves the status of the cellular modems, requires authentication.
+
+        Bundles SIM registration, signal metrics and network connection state
+        for each modem under the `modems` list. Empty/err on non-cellular models.
+        """
+        return await self._request(
+            self.gen_sid_payload("call", ["modem", "get_status"], self.sid)
+        )
+
     async def router_get_status(self) -> dict[str, list[dict[str, Any]]]:
         """Retrieves the status of the router, requires authentication."""
         response: dict[str, list[dict[str, Any]]] = await self._request(
