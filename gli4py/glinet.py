@@ -179,6 +179,24 @@ class GLinet(Consumer):
 
         return response
 
+    async def modem_info(self) -> dict:
+        """Retrieves information about the modems, requires authentication."""
+        return await self._request(
+            self.gen_sid_payload("call", ["modem", "get_info"], self.sid)
+        )
+
+    async def modem_sim_info(self) -> dict:
+        """Retrieves SIM information from the modems, requires authentication."""
+        return await self._request(
+            self.gen_sid_payload("call", ["modem", "get_sim_info"], self.sid)
+        )
+
+    async def modem_sim_signal(self) -> dict:
+        """Retrieves the modem SIM signal information, requires authentication."""
+        return await self._request(
+            self.gen_sid_payload("call", ["modem", "get_sim_signal"], self.sid)
+        )
+
     async def router_get_status(self) -> dict[str, list[dict[str, Any]]]:
         """Retrieves the status of the router, requires authentication."""
         response: dict[str, list[dict[str, Any]]] = await self._request(
@@ -190,6 +208,16 @@ class GLinet(Consumer):
             for i, _ in enumerate(response["wifi"]):
                 response["wifi"][i]["passwd"] = None
         return response
+
+    async def router_battery(self) -> dict:
+        """Retrieves battery (mcu) and cpu temperature info, requires authentication.
+
+        The `mcu` and `cpu` fields are only present on battery-powered models.
+        mcu: temperature, charge_percent, charging_status (0: not charged; 1: charging),
+        charge_cnt (total charge cycles). cpu: temperature.
+        """
+        system = (await self.router_get_status()).get("system", {})
+        return {"mcu": system.get("mcu"), "cpu": system.get("cpu")}
 
     async def router_get_load(self) -> dict:
         """Retrieves the load information of the router, requires authentication."""

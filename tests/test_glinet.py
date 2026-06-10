@@ -112,6 +112,41 @@ async def test_router_mac() -> None:
 
 
 @pytest.mark.asyncio
+async def test_router_battery() -> None:
+    """Test retrieving battery and cpu temperature info."""
+    response = await router.router_battery()
+    assert "mcu" in response
+    assert "cpu" in response
+    # cpu temperature is present on all models; mcu only on battery-powered ones
+    assert "temperature" in response["cpu"]
+    if response["mcu"] is not None:
+        assert "charge_percent" in response["mcu"]
+        assert "temperature" in response["mcu"]
+    print(response)
+
+
+@pytest.mark.asyncio
+async def test_modem_info() -> None:
+    """Test retrieving modem information."""
+    response = await router.modem_info()
+    print(response)
+
+
+@pytest.mark.asyncio
+async def test_modem_sim_info() -> None:
+    """Test retrieving modem SIM information."""
+    response = await router.modem_sim_info()
+    print(response)
+
+
+@pytest.mark.asyncio
+async def test_modem_sim_signal() -> None:
+    """Test retrieving modem SIM signal information."""
+    response = await router.modem_sim_signal()
+    print(response)
+
+
+@pytest.mark.asyncio
 async def test_connected_clients() -> None:
     """Test retrieving connected clients."""
     clients = await router.connected_clients()
